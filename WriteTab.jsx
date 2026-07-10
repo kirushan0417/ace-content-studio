@@ -5,6 +5,7 @@ import {
   QUALITY_CHECK_PROMPT,
 } from "./config";
 import { callClaude, parseJsonResponse, loadLibrary } from "./api";
+import Preview from "./Preview";
 
 /* Build a compact insights digest from the saved library for prompt injection */
 function buildInsightsDigest(items) {
@@ -23,6 +24,8 @@ export default function WriteTab() {
   const [phase, setPhase] = useState("idle"); // idle | drafting | checking | done
   const [error, setError] = useState("");
   const [result, setResult] = useState(null); // { finalCopy, verdict, notes }
+  const [view, setView] = useState("preview"); // preview | raw
+  const [copied, setCopied] = useState(false);
 
   const libraryCount = useMemo(() => loadLibrary().length, [phase]);
   const contentType = CONTENT_TYPES.find((t) => t.id === typeId);
@@ -146,15 +149,41 @@ export default function WriteTab() {
             >
               {result.verdict === "improved" ? "Improved on pass 2" : "Confirmed best fit"}
             </span>
+            <div className="view-switch" role="tablist" aria-label="Result view">
+              <button
+                role="tab"
+                aria-selected={view === "preview"}
+                className={`view-btn ${view === "preview" ? "view-btn-active" : ""}`}
+                onClick={() => setView("preview")}
+              >
+                Preview
+              </button>
+              <button
+                role="tab"
+                aria-selected={view === "raw"}
+                className={`view-btn ${view === "raw" ? "view-btn-active" : ""}`}
+                onClick={() => setView("raw")}
+              >
+                Raw copy
+              </button>
+            </div>
             <button
               className="btn-ghost"
-              onClick={() => navigator.clipboard.writeText(result.finalCopy)}
+              onClick={() => {
+                navigator.clipboard.writeText(result.finalCopy);
+                setCopied(true);
+                setTimeout(() => setCopied(false), 1600);
+              }}
             >
-              Copy to clipboard
+              {copied ? "Copied ✓" : "Copy to clipboard"}
             </button>
           </div>
           {result.notes && <p className="result-notes">{result.notes}</p>}
-          <pre className="result-copy">{result.finalCopy}</pre>
+          {view === "preview" ? (
+            <Preview copy={result.finalCopy} typeId={typeId} />
+          ) : (
+            <pre className="result-copy">{result.finalCopy}</pre>
+          )}
         </div>
       )}
     </section>

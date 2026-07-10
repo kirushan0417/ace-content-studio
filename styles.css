@@ -224,3 +224,140 @@ body {
   .insight-body dt { margin-top: 6px; }
   .wordmark-ace { font-size: 28px; }
 }
+
+/* =============================================================================
+ * PREVIEW MOCKUPS — mirror ACE.com's live email brand (navy + neon green)
+ * ========================================================================== */
+:root {
+  --ace-navy: #00042c;
+  --ace-navy-2: #1b1b4c;
+  --ace-green: #00ff13;
+  --ace-lav: #adadf2;
+}
+
+.preview-wrap { display: flex; flex-direction: column; gap: 12px; }
+.chip-small { padding: 5px 12px; font-size: 12.5px; }
+.preview-subject-picker { margin-bottom: 2px; }
+
+/* ---- Inbox row ---- */
+.inbox-row {
+  display: flex; gap: 12px; align-items: flex-start;
+  background: #ffffff; color: #1a1a1a;
+  border-radius: var(--radius); padding: 13px 15px;
+}
+.inbox-avatar {
+  width: 38px; height: 38px; flex: 0 0 38px; border-radius: 50%;
+  background: var(--ace-navy); color: var(--ace-green);
+  display: grid; place-items: center;
+  font-family: var(--display); font-weight: 800; font-size: 17px;
+}
+.inbox-text { min-width: 0; flex: 1; }
+.inbox-top { display: flex; justify-content: space-between; font-size: 13.5px; }
+.inbox-time { color: #8a8a8a; font-size: 12px; }
+.inbox-subject { font-weight: 600; font-size: 14px; margin-top: 1px; }
+.inbox-preview {
+  color: #6d6d6d; font-size: 13px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* ---- Rendered email ---- */
+.email-canvas {
+  background: #e9ebf2; border-radius: var(--radius); padding: 22px 16px;
+}
+.email-card {
+  max-width: 420px; margin: 0 auto;
+  background: linear-gradient(175deg, var(--ace-navy-2) 0%, var(--ace-navy) 55%);
+  border-radius: 14px; padding: 0 0 22px; overflow: hidden;
+  color: #ffffff; text-align: center;
+  font-family: "Inter", sans-serif;
+}
+.email-brandbar {
+  background: var(--ace-navy); padding: 14px;
+  font-family: var(--display); font-weight: 800; font-size: 19px;
+  letter-spacing: 0.05em; color: #ffffff;
+}
+.email-headline {
+  font-family: var(--display); font-size: 26px; font-weight: 800;
+  line-height: 1.15; margin: 22px 22px 6px; color: #ffffff;
+}
+.email-body { padding: 6px 26px 0; font-size: 14px; line-height: 1.6; color: var(--ace-lav); }
+.email-body p { margin: 0 0 10px; }
+.email-cta {
+  appearance: none; border: none; cursor: default;
+  background: var(--ace-green); color: var(--ace-navy);
+  font-family: var(--display); font-weight: 800; font-size: 15px;
+  letter-spacing: 0.03em; text-transform: uppercase;
+  border-radius: 999px; padding: 13px 34px; margin: 14px 0 6px;
+}
+.email-fineprint { font-size: 10.5px; color: #7d7fb0; margin: 12px 24px 0; line-height: 1.5; }
+
+/* ---- Phone push mockup ---- */
+.phone-frame {
+  width: 300px; margin: 0 auto; background: #0b0e18;
+  border: 1px solid var(--line); border-radius: 28px;
+  padding: 14px 12px 22px; position: relative;
+}
+.phone-notch {
+  width: 90px; height: 18px; background: #000; border-radius: 999px;
+  margin: 0 auto 8px;
+}
+.phone-time {
+  text-align: center; font-size: 13px; color: var(--muted); margin-bottom: 12px;
+}
+.push-card {
+  background: rgba(255, 255, 255, 0.09); backdrop-filter: blur(6px);
+  border-radius: 14px; padding: 10px 12px; margin-bottom: 8px;
+}
+.push-head { display: flex; align-items: center; gap: 7px; margin-bottom: 4px; }
+.push-appicon {
+  width: 18px; height: 18px; border-radius: 5px;
+  background: var(--ace-navy); color: var(--ace-green);
+  display: grid; place-items: center; font-size: 11px; font-weight: 800;
+  font-family: var(--display);
+}
+.push-app { font-size: 12px; font-weight: 600; color: var(--cream); }
+.push-time { margin-left: auto; font-size: 11px; color: var(--muted); }
+.push-text { font-size: 13px; line-height: 1.45; color: var(--cream); }
+
+/* ---- Banner strips ---- */
+.banner-strip {
+  background: linear-gradient(92deg, var(--ace-navy-2), var(--ace-navy));
+  border: 1px solid #2a2f56; border-radius: var(--radius);
+  padding: 16px 18px; display: flex; align-items: center; gap: 14px;
+}
+.banner-text {
+  font-family: var(--display); font-weight: 800; font-size: 18px;
+  color: #ffffff; flex: 1;
+}
+.banner-sub { flex-direction: column; align-items: flex-start; gap: 4px; }
+.banner-main-dim {
+  font-family: var(--display); font-weight: 800; font-size: 15px;
+  color: #4c518047; letter-spacing: 0.02em;
+  color: rgba(173, 173, 242, 0.35);
+}
+.banner-subtext { font-size: 14.5px; color: var(--ace-lav); flex: 1; }
+.banner-cta {
+  background: var(--ace-green); color: var(--ace-navy);
+  font-family: var(--display); font-weight: 800; font-size: 11.5px;
+  letter-spacing: 0.05em; border-radius: 999px; padding: 7px 14px;
+  white-space: nowrap;
+}
+.banner-sub .banner-cta { align-self: flex-end; margin-top: 4px; }
+
+/* ---- View switch (Preview | Raw) ---- */
+.view-switch {
+  display: flex; background: var(--panel-raised);
+  border: 1px solid var(--line); border-radius: 999px; padding: 3px;
+}
+.view-btn {
+  appearance: none; background: none; border: none; cursor: pointer;
+  color: var(--muted); font-size: 12.5px; font-weight: 600;
+  padding: 5px 14px; border-radius: 999px; transition: color 0.15s, background 0.15s;
+}
+.view-btn:hover { color: var(--cream); }
+.view-btn-active { background: var(--gold); color: var(--ink); }
+
+@media (max-width: 560px) {
+  .result-head { flex-wrap: wrap; }
+  .email-headline { font-size: 22px; }
+}

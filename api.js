@@ -5,6 +5,7 @@ import { API_URL, ANTHROPIC_VERSION, DEFAULT_MODEL, MAX_TOKENS } from "./config"
  * ------------------------------------------------------------------------- */
 const KEY_STORAGE = "ace-studio-api-key";
 const MODEL_STORAGE = "ace-studio-model";
+const AUTO_MODEL_STORAGE = "ace-studio-auto-model";
 
 export const getApiKey = () => localStorage.getItem(KEY_STORAGE) || "";
 export const setApiKey = (k) => localStorage.setItem(KEY_STORAGE, k.trim());
@@ -13,6 +14,49 @@ export const setModel = (m) =>
   m.trim()
     ? localStorage.setItem(MODEL_STORAGE, m.trim())
     : localStorage.removeItem(MODEL_STORAGE);
+
+/* ---------------------------------------------------------------------------
+ * Model auto-detection — queries Anthropic's /v1/models endpoint and picks
+ * the newest model. Cached for the session so it costs one request per visit.
+ * ------------------------------------------------------------------------- */
+export const getAutoModel = () => localStorage.getItem(AUTO_MODEL_STORAGE) !== "off";
+export const setAutoModel = (on) =>
+  localStorage.setItem(AUTO_MODEL_STORAGE, on ? "on" : "off");
+
+let latestModelCache = null;
+
+export async function fetchLatestModel() {
+  if (latestModelCache) return latestModelCache;
+  const apiKey = getApiKey();
+  if (!apiKey) throw new Error("No API key set. Add your Anthropic API key first.");
+  const res = await fetch("https://api.anthropic.com/v1/models?limit=50", {
+    headers: {
+      "x-api-key": apiKey,
+      "anthropic-version": ANTHROPIC_VERSION,
+      "anthropic-dangerous-direct-browser-access": "true",
+    },
+  });
+  if (!res.ok) throw new Error(`Couldn't fetch the model list (${res.status}).`);
+  const data = await res.json();
+  const models = (data.data || [])
+    .filter((m) => m.id?.startsWith("claude"))
+    .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+  if (!models.length) throw new Error("No Claude models returned by the API.");
+  latestModelCache = models[0].id;
+  return latestModelCache;
+}
+
+/* Resolve which model to actually use for a call */
+export async function resolveModel() {
+  if (getAutoModel()) {
+    try {
+      return await fetchLatestModel();
+    } catch {
+      return getModel(); // fall back silently to configured model
+    }
+  }
+  return getModel();
+}
 
 /* ---------------------------------------------------------------------------
  * Core Claude call. Throws Error with a user-friendly message on failure.
@@ -24,7 +68,7 @@ export async function callClaude({ system, userContent, tools, maxTokens }) {
   }
 
   const body = {
-    model: getModel(),
+    model: await resolveModel(),
     max_tokens: maxTokens || MAX_TOKENS,
     system,
     messages: [{ role: "user", content: userContent }],

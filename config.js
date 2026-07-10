@@ -47,11 +47,17 @@ export const CONTENT_TYPES = [
   {
     id: "full-email",
     label: "Full email",
-    instructions: `Write a complete marketing email:
-- 3 subject line options (under 50 chars each, at least one with an emoji, at least one without)
-- 1 preview text option (under 90 chars)
-- Email body: punchy opener, 2–3 short paragraphs or a tight bullet block, one clear CTA button text, and a compliant sign-off
-- Total body under 180 words. Scannable. One idea per line where possible.`,
+    instructions: `Write a complete marketing email using EXACTLY this labeled format (the labels are parsed by software — keep them verbatim, one per line):
+
+SUBJECT 1: <subject option, under 50 chars, no emoji>
+SUBJECT 2: <subject option, under 50 chars, with one emoji>
+SUBJECT 3: <subject option, under 50 chars>
+PREVIEW TEXT: <inbox preview text, under 90 chars>
+HEADLINE: <big in-email headline, under 8 words>
+BODY:
+<punchy opener + 2-3 short paragraphs or a tight bullet block; under 150 words; scannable; one idea per line where possible>
+CTA: <button text, 2-5 words>
+FINE PRINT: <one compliant line, e.g. "No purchase necessary. 21+. Eligible US states only. T&Cs apply.">`,
   },
   {
     id: "banner",
@@ -128,6 +134,8 @@ export const QUALITY_CHECK_PROMPT = `You are the exacting content director for A
 Evaluate the draft against: (1) fit to the brief, (2) content type structure/length rules, (3) sweepstakes compliance (no gambling/real-money language; GC/SC framing), (4) punch and conversion focus.
 
 If the draft is already the best fit, keep it. If you can genuinely improve it, rewrite it.
+
+IMPORTANT: If the draft uses labeled sections (SUBJECT 1:, PREVIEW TEXT:, HEADLINE:, BODY:, CTA:, FINE PRINT:) or numbered options, your finalCopy MUST keep the exact same labels/numbering structure — software parses it.
 
 Respond ONLY with valid JSON (no markdown fences, no preamble):
 {
