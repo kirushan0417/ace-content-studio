@@ -1,162 +1,50 @@
-import { useMemo, useState } from "react";
-import {
-  BRAND_PERSONA,
-  CONTENT_TYPES,
-  QUALITY_CHECK_PROMPT,
-} from "../config";
-import { callClaude, parseJsonResponse, loadLibrary } from "../lib/api";
+import { useState } from "react";
+import WriteTab from "./WriteTab";
+import LibraryTab from "./LibraryTab";
+import SettingsTab from "./SettingsTab";
 
-/* Build a compact insights digest from the saved library for prompt injection */
-function buildInsightsDigest(items) {
-  if (!items.length) return "";
-  const lines = items.map((it) => {
-    const i = it.insights;
-    return `• ${i.competitor} [${it.source}] — Hooks: ${(i.hooks || []).join("; ")}. Subject patterns: ${(i.subjectLinePatterns || []).join("; ")}. CTA: ${i.ctaStyle}. Tone: ${i.tone}. Offers: ${i.offerStructure}. Takeaway: ${i.keyTakeaway}`;
-  });
-  return `\n\nCOMPETITOR INTELLIGENCE (learn from these patterns — steal tactics, never copy verbatim, always stay ACE-branded and sweeps-compliant):\n${lines.join("\n")}`;
-}
+const TABS = [
+  { id: "write", label: "Write", suit: "♠" },
+  { id: "library", label: "Competitor Library", suit: "♦" },
+  { id: "settings", label: "Settings", suit: "♣" },
+];
 
-export default function WriteTab() {
-  const [typeId, setTypeId] = useState(CONTENT_TYPES[0].id);
-  const [brief, setBrief] = useState("");
-  const [useLibrary, setUseLibrary] = useState(false);
-  const [phase, setPhase] = useState("idle"); // idle | drafting | checking | done
-  const [error, setError] = useState("");
-  const [result, setResult] = useState(null); // { finalCopy, verdict, notes }
-
-  const libraryCount = useMemo(() => loadLibrary().length, [phase]);
-  const contentType = CONTENT_TYPES.find((t) => t.id === typeId);
-
-  async function generate() {
-    setError("");
-    setResult(null);
-    if (!brief.trim()) {
-      setError("Describe what you need — offer, occasion, audience, CTA.");
-      return;
-    }
-    try {
-      // ---- Pass 1: draft ----
-      setPhase("drafting");
-      const insights = useLibrary ? buildInsightsDigest(loadLibrary()) : "";
-      const system = `${BRAND_PERSONA}\n\nCONTENT TYPE: ${contentType.label}\n${contentType.instructions}${insights}`;
-      const draft = await callClaude({ system, userContent: brief });
-
-      // ---- Pass 2: quality check ----
-      setPhase("checking");
-      const checkInput = `ORIGINAL BRIEF:\n${brief}\n\nCONTENT TYPE REQUIREMENTS (${contentType.label}):\n${contentType.instructions}\n\nDRAFT:\n${draft}`;
-      let final = { verdict: "confirmed", finalCopy: draft, notes: "" };
-      try {
-        const checkRaw = await callClaude({
-          system: QUALITY_CHECK_PROMPT,
-          userContent: checkInput,
-        });
-        const parsed = parseJsonResponse(checkRaw);
-        if (parsed?.finalCopy) final = parsed;
-      } catch {
-        // Quality check failed — fall back to the draft rather than losing work
-        final.notes = "Quality check pass couldn't run; showing the first draft.";
-      }
-      setResult(final);
-      setPhase("done");
-    } catch (e) {
-      setError(e.message);
-      setPhase("idle");
-    }
-  }
-
-  const busy = phase === "drafting" || phase === "checking";
+export default function App() {
+  const [tab, setTab] = useState("write");
 
   return (
-    <section className="panel">
-      <div className="field">
-        <label className="label">Content type</label>
-        <div className="chip-row" role="radiogroup" aria-label="Content type">
-          {CONTENT_TYPES.map((t) => (
+    <div className="app">
+      <header className="masthead">
+        <div className="wordmark">
+          <span className="wordmark-ace">ACE</span>
+          <span className="wordmark-dot">✦</span>
+          <span className="wordmark-sub">Content Studio</span>
+        </div>
+        <nav className="tabs" role="tablist">
+          {TABS.map((t) => (
             <button
               key={t.id}
-              role="radio"
-              aria-checked={typeId === t.id}
-              className={`chip ${typeId === t.id ? "chip-active" : ""}`}
-              onClick={() => setTypeId(t.id)}
-              disabled={busy}
+              role="tab"
+              aria-selected={tab === t.id}
+              className={`tab ${tab === t.id ? "tab-active" : ""}`}
+              onClick={() => setTab(t.id)}
             >
+              <span className="tab-suit">{t.suit}</span>
               {t.label}
             </button>
           ))}
-        </div>
-      </div>
+        </nav>
+      </header>
 
-      <div className="field">
-        <label className="label" htmlFor="brief">
-          Brief
-        </label>
-        <textarea
-          id="brief"
-          className="textarea"
-          rows={5}
-          placeholder="e.g. Weekend flash promo — 200% extra GC on first purchase + 30 free SC. Audience: lapsed players, 30–60 days inactive. CTA: Claim your boost. Urgent but friendly."
-          value={brief}
-          onChange={(e) => setBrief(e.target.value)}
-          disabled={busy}
-        />
-      </div>
+      <main className="stage">
+        {tab === "write" && <WriteTab />}
+        {tab === "library" && <LibraryTab />}
+        {tab === "settings" && <SettingsTab />}
+      </main>
 
-      <div className="row-between">
-        <label className={`toggle ${libraryCount === 0 ? "toggle-disabled" : ""}`}>
-          <input
-            type="checkbox"
-            checked={useLibrary}
-            onChange={(e) => setUseLibrary(e.target.checked)}
-            disabled={busy || libraryCount === 0}
-          />
-          <span>
-            Learn from competitor library
-            <em className="hint">
-              {libraryCount === 0
-                ? " — library is empty, add insights first"
-                : ` — ${libraryCount} insight${libraryCount === 1 ? "" : "s"} will inform the copy`}
-            </em>
-          </span>
-        </label>
-        <button className="btn-primary" onClick={generate} disabled={busy}>
-          {phase === "drafting"
-            ? "Drafting…"
-            : phase === "checking"
-              ? "Quality check…"
-              : "Generate"}
-        </button>
-      </div>
-
-      {busy && (
-        <div className="loading">
-          <span className="loading-card">🂡</span>
-          {phase === "drafting"
-            ? "Writing the first draft…"
-            : "Second pass — checking fit, structure and compliance…"}
-        </div>
-      )}
-
-      {error && <div className="alert alert-error">{error}</div>}
-
-      {result && (
-        <div className="result">
-          <div className="result-head">
-            <span
-              className={`badge ${result.verdict === "improved" ? "badge-gold" : "badge-green"}`}
-            >
-              {result.verdict === "improved" ? "Improved on pass 2" : "Confirmed best fit"}
-            </span>
-            <button
-              className="btn-ghost"
-              onClick={() => navigator.clipboard.writeText(result.finalCopy)}
-            >
-              Copy to clipboard
-            </button>
-          </div>
-          {result.notes && <p className="result-notes">{result.notes}</p>}
-          <pre className="result-copy">{result.finalCopy}</pre>
-        </div>
-      )}
-    </section>
+      <footer className="footer">
+        Sweeps-compliant copy tooling · GC/SC framing enforced in every prompt · 21+
+      </footer>
+    </div>
   );
 }
