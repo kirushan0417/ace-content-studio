@@ -1,4 +1,5 @@
 import { useState } from "react";
+import Gate, { isUnlocked } from "./Gate";
 import WriteTab from "./WriteTab";
 import LibraryTab from "./LibraryTab";
 import SettingsTab from "./SettingsTab";
@@ -12,6 +13,9 @@ const TABS = [
 
 export default function App() {
   const [tab, setTab] = useState("write");
+  const [unlocked, setUnlocked] = useState(isUnlocked());
+
+  if (!unlocked) return <Gate onUnlock={() => setUnlocked(true)} />;
 
   return (
     <div className="app">

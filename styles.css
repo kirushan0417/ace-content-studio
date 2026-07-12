@@ -84,8 +84,10 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 
 /* ---- Page titles ---- */
 .page-head h1 {
-  margin: 0 0 6px; font-size: 34px; font-weight: 600; letter-spacing: -0.022em;
+  margin: 0 0 8px; font-size: 44px; font-weight: 700; letter-spacing: -0.03em;
+  line-height: 1.05;
 }
+.page-head h1::after { content: "."; color: var(--green); }
 .page-head p { margin: 0; font-size: 15px; color: var(--muted); }
 
 /* ---- Layout ---- */
@@ -158,12 +160,14 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 .toggle { display: flex; align-items: flex-start; gap: 12px; cursor: pointer; font-size: 14px; }
 .toggle input { position: absolute; opacity: 0; width: 0; height: 0; }
 .switch-track {
+  display: flex; align-items: center;
   width: 40px; height: 24px; border-radius: 999px; flex-shrink: 0;
   background: rgba(120, 120, 128, 0.32); padding: 2px;
   transition: background 0.2s; margin-top: 1px;
 }
 .toggle input:checked ~ .switch-track { background: var(--green); }
 .switch-knob {
+  display: block;
   width: 20px; height: 20px; border-radius: 50%; background: #ffffff;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
   transform: translateX(0); transition: transform 0.2s;
@@ -370,8 +374,33 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 }
 
 @media (max-width: 560px) {
-  .page-head h1 { font-size: 28px; }
+  .page-head h1 { font-size: 34px; }
   .insight-body { grid-template-columns: 1fr; gap: 2px; }
   .insight-body dt { margin-top: 6px; }
   .result-head { row-gap: 8px; }
+}
+
+
+/* ---- Password gate ---- */
+.gate {
+  min-height: 100vh; display: flex; align-items: center; justify-content: center;
+  padding: 24px; background: var(--bg);
+}
+.gate-card {
+  width: 100%; max-width: 380px; background: var(--card);
+  border-radius: 20px; box-shadow: var(--card-shadow);
+  padding: 36px 28px; display: flex; flex-direction: column; gap: 18px;
+  text-align: center; align-items: center;
+}
+.gate-logo { height: 40px; }
+.gate-title { margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -0.02em; }
+.gate-title::after { content: "."; color: var(--green); }
+.gate-sub { margin: 0; font-size: 14px; color: var(--muted); }
+.gate-form { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+.gate-shake { animation: gateshake 0.35s ease; }
+@keyframes gateshake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-7px); }
+  50% { transform: translateX(7px); }
+  75% { transform: translateX(-4px); }
 }

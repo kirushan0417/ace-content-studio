@@ -153,3 +153,11 @@ export const DEFAULT_COMPETITORS = [
   "Stake.us",
   "High 5 Casino",
 ];
+
+/* -----------------------------------------------------------------------------
+ * 6. SITE PASSWORD — change the password here.
+ * NOTE: this is a light gate for casual visitors only. The app runs entirely
+ * in the browser, so anyone technical can read this value in the source code.
+ * Don't reuse a password you use anywhere else.
+ * -------------------------------------------------------------------------- */
+export const SITE_PASSWORD = "ACEisUNO";
