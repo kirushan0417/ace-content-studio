@@ -39,11 +39,11 @@ function EmailPreview({ parsed }) {
   return (
     <div className="preview-wrap">
       {parsed.subjects.length > 1 && (
-        <div className="chip-row preview-subject-picker">
+        <div className="seg-control seg-small">
           {parsed.subjects.map((s, i) => (
             <button
               key={i}
-              className={`chip chip-small ${i === subjectIdx ? "chip-active" : ""}`}
+              className={`seg ${i === subjectIdx ? "seg-active" : ""}`}
               onClick={() => setSubjectIdx(i)}
             >
               Subject {i + 1}
@@ -69,14 +69,16 @@ function EmailPreview({ parsed }) {
       <div className="email-canvas">
         <div className="email-card">
           <div className="email-brandbar">ACE.com</div>
-          {parsed.headline && <h1 className="email-headline">{parsed.headline}</h1>}
-          <div className="email-body">
-            {parsed.body.split("\n").map((line, i) =>
-              line.trim() ? <p key={i}>{line}</p> : null
-            )}
+          <div className="email-inner">
+            {parsed.headline && <h2 className="email-headline">{parsed.headline}</h2>}
+            <div className="email-body">
+              {parsed.body.split("\n").map((line, i) =>
+                line.trim() ? <p key={i}>{line}</p> : null
+              )}
+            </div>
+            {parsed.cta && <button className="email-cta">{parsed.cta}</button>}
+            {parsed.finePrint && <p className="email-fineprint">{parsed.finePrint}</p>}
           </div>
-          {parsed.cta && <button className="email-cta">{parsed.cta}</button>}
-          {parsed.finePrint && <p className="email-fineprint">{parsed.finePrint}</p>}
         </div>
       </div>
     </div>

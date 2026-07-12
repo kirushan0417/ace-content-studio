@@ -71,15 +71,20 @@ export default function WriteTab() {
 
   return (
     <section className="panel">
+      <div className="page-head">
+        <h1>Write</h1>
+        <p>Sweeps-compliant copy in two passes — draft, then quality check.</p>
+      </div>
+
       <div className="field">
         <label className="label">Content type</label>
-        <div className="chip-row" role="radiogroup" aria-label="Content type">
+        <div className="seg-control" role="radiogroup" aria-label="Content type">
           {CONTENT_TYPES.map((t) => (
             <button
               key={t.id}
               role="radio"
               aria-checked={typeId === t.id}
-              className={`chip ${typeId === t.id ? "chip-active" : ""}`}
+              className={`seg ${typeId === t.id ? "seg-active" : ""}`}
               onClick={() => setTypeId(t.id)}
               disabled={busy}
             >
@@ -112,6 +117,7 @@ export default function WriteTab() {
             onChange={(e) => setUseLibrary(e.target.checked)}
             disabled={busy || libraryCount === 0}
           />
+          <span className="switch-track"><span className="switch-knob" /></span>
           <span>
             Learn from competitor library
             <em className="hint">
@@ -132,7 +138,7 @@ export default function WriteTab() {
 
       {busy && (
         <div className="loading">
-          <span className="loading-card">🂡</span>
+          <span className="spinner" />
           {phase === "drafting"
             ? "Writing the first draft…"
             : "Second pass — checking fit, structure and compliance…"}
@@ -149,11 +155,12 @@ export default function WriteTab() {
             >
               {result.verdict === "improved" ? "Improved on pass 2" : "Confirmed best fit"}
             </span>
-            <div className="view-switch" role="tablist" aria-label="Result view">
+            <div className="spacer" />
+            <div className="seg-control seg-small" role="tablist" aria-label="Result view">
               <button
                 role="tab"
                 aria-selected={view === "preview"}
-                className={`view-btn ${view === "preview" ? "view-btn-active" : ""}`}
+                className={`seg ${view === "preview" ? "seg-active" : ""}`}
                 onClick={() => setView("preview")}
               >
                 Preview
@@ -161,7 +168,7 @@ export default function WriteTab() {
               <button
                 role="tab"
                 aria-selected={view === "raw"}
-                className={`view-btn ${view === "raw" ? "view-btn-active" : ""}`}
+                className={`seg ${view === "raw" ? "seg-active" : ""}`}
                 onClick={() => setView("raw")}
               >
                 Raw copy

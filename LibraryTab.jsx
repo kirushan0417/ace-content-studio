@@ -129,15 +129,19 @@ export default function LibraryTab() {
 
   return (
     <section className="panel">
-      <p className="signal-note">
-        <strong>Signal quality:</strong> pasted emails give the richest intel — competitor
-        emails aren't publicly crawlable. Web research covers public marketing only
-        (site promos, ads, social).
-      </p>
+      <div className="page-head">
+        <h1>Competitor Library</h1>
+        <p>Insights extracted here feed the "Learn from competitor library" toggle on Write.</p>
+      </div>
 
       {/* ---- Paste-in ---- */}
       <div className="subpanel">
-        <h2 className="subhead">Paste competitor copy</h2>
+        <h2 className="subhead">Paste a competitor email</h2>
+        <p className="hint-block">
+          Richest signal — hooks, subject-line patterns, CTA style, tone and offer
+          structure are extracted into a saved entry. Web research below covers
+          public marketing only.
+        </p>
         <textarea
           className="textarea"
           rows={6}
@@ -146,24 +150,24 @@ export default function LibraryTab() {
           onChange={(e) => setPasted(e.target.value)}
           disabled={analyzing}
         />
-        <button className="btn-primary" onClick={analyzePasted} disabled={analyzing}>
-          {analyzing ? "Extracting insights…" : "Analyze & save to library"}
+        <button className="btn-light" onClick={analyzePasted} disabled={analyzing}>
+          {analyzing ? "Extracting insights…" : "Extract insights"}
         </button>
       </div>
 
       {/* ---- Web research ---- */}
       <div className="subpanel">
-        <h2 className="subhead">Autonomous web research</h2>
+        <h2 className="subhead">Web research</h2>
         <div className="chip-row">
           {competitors.map((c) => (
-            <span key={c} className="chip chip-static">
+            <span key={c} className="comp-chip">
               {c}
               <button
-                className="chip-x"
+                className="comp-x"
                 aria-label={`Remove ${c}`}
                 onClick={() => removeCompetitor(c)}
               >
-                ×
+                ✕
               </button>
             </span>
           ))}
@@ -171,7 +175,7 @@ export default function LibraryTab() {
         <div className="row-gap">
           <input
             className="input"
-            placeholder="Add competitor…"
+            placeholder="Add a competitor…"
             value={newCompetitor}
             onChange={(e) => setNewCompetitor(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && addCompetitor()}
@@ -185,7 +189,7 @@ export default function LibraryTab() {
         </div>
         {researching && (
           <div className="loading">
-            <span className="loading-card">🂱</span>
+            <span className="spinner" />
             Searching the web and synthesizing insights — this can take up to a minute…
           </div>
         )}
@@ -205,11 +209,7 @@ export default function LibraryTab() {
           <article key={item.id} className="insight-card">
             <div className="insight-head">
               <strong>{item.insights.competitor || "Unknown"}</strong>
-              <span
-                className={`badge ${item.source === "web-research" ? "badge-blue" : "badge-gold"}`}
-              >
-                {item.source}
-              </span>
+              <span className="badge-source">{item.source}</span>
               <span className="insight-date">
                 {new Date(item.savedAt).toLocaleDateString()}
               </span>

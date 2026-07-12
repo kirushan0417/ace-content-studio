@@ -46,13 +46,14 @@ export default function SettingsTab() {
 
   return (
     <section className="panel">
+      <div className="page-head">
+        <h1>Settings</h1>
+        <p>Your key stays in this browser — it's only sent directly to api.anthropic.com.</p>
+      </div>
+
       <div className="subpanel">
         <h2 className="subhead">Anthropic API key</h2>
-        <p className="hint-block">
-          Stored only in this browser's local storage — it never leaves your machine
-          except in direct calls to api.anthropic.com. On a shared computer, clear it
-          when you're done.
-        </p>
+        <p className="hint-block">On a shared computer, clear it when you're done.</p>
         <div className="row-gap">
           <input
             className="input input-grow mono"
@@ -76,6 +77,7 @@ export default function SettingsTab() {
             checked={auto}
             onChange={(e) => setAuto(e.target.checked)}
           />
+          <span className="switch-track"><span className="switch-knob" /></span>
           <span>
             Always use the latest Claude model
             <em className="hint">
@@ -112,7 +114,7 @@ export default function SettingsTab() {
         <button className="btn-primary" onClick={save}>
           Save settings
         </button>
-        {saved && <span className="badge badge-green">Saved</span>}
+        {saved && <span className="badge badge-green">Saved ✓</span>}
       </div>
     </section>
   );

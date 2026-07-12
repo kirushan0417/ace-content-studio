@@ -2,11 +2,12 @@ import { useState } from "react";
 import WriteTab from "./WriteTab";
 import LibraryTab from "./LibraryTab";
 import SettingsTab from "./SettingsTab";
+import logo from "./ace-logo.webp";
 
 const TABS = [
-  { id: "write", label: "Write", suit: "♠" },
-  { id: "library", label: "Competitor Library", suit: "♦" },
-  { id: "settings", label: "Settings", suit: "♣" },
+  { id: "write", label: "Write" },
+  { id: "library", label: "Competitor Library" },
+  { id: "settings", label: "Settings" },
 ];
 
 export default function App() {
@@ -15,25 +16,25 @@ export default function App() {
   return (
     <div className="app">
       <header className="masthead">
-        <div className="wordmark">
-          <span className="wordmark-ace">ACE</span>
-          <span className="wordmark-dot">✦</span>
-          <span className="wordmark-sub">Content Studio</span>
+        <div className="masthead-inner">
+          <div className="wordmark">
+            <img src={logo} alt="ACE.com" className="wordmark-logo" />
+            <span className="wordmark-sub">Content Studio</span>
+          </div>
+          <nav className="seg-control" role="tablist" aria-label="Sections">
+            {TABS.map((t) => (
+              <button
+                key={t.id}
+                role="tab"
+                aria-selected={tab === t.id}
+                className={`seg ${tab === t.id ? "seg-active" : ""}`}
+                onClick={() => setTab(t.id)}
+              >
+                {t.label}
+              </button>
+            ))}
+          </nav>
         </div>
-        <nav className="tabs" role="tablist">
-          {TABS.map((t) => (
-            <button
-              key={t.id}
-              role="tab"
-              aria-selected={tab === t.id}
-              className={`tab ${tab === t.id ? "tab-active" : ""}`}
-              onClick={() => setTab(t.id)}
-            >
-              <span className="tab-suit">{t.suit}</span>
-              {t.label}
-            </button>
-          ))}
-        </nav>
       </header>
 
       <main className="stage">
