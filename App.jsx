@@ -2,7 +2,7 @@ import { useState } from "react";
 import WriteTab from "./WriteTab";
 import LibraryTab from "./LibraryTab";
 import SettingsTab from "./SettingsTab";
-import logo from "./ace-logo.webp";
+import logo from "./ace-logo.png";
 
 const TABS = [
   { id: "write", label: "Write" },
